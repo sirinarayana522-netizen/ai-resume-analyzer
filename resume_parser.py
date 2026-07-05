@@ -1,5 +1,4 @@
 import pypdf
-import docx
 import io
 
 def extract_text_from_pdf(file_bytes):
@@ -19,7 +18,13 @@ def extract_text_from_docx(file_bytes):
     """Extracts text from a DOCX file."""
     text = ""
     try:
-        doc = docx.Document(io.BytesIO(file_bytes))
+        # import here to avoid import-time errors if python-docx isn't installed
+        try:
+            from docx import Document  # type: ignore
+        except ImportError:
+            raise ImportError("python-docx is not installed. Install it with: pip install python-docx")
+
+        doc = Document(io.BytesIO(file_bytes))
         for para in doc.paragraphs:
             text += para.text + "\n"
     except Exception as e:

@@ -1,4 +1,8 @@
-import streamlit as st
+import importlib
+try:
+    st = importlib.import_module("streamlit")
+except ImportError as e:
+    raise ImportError("Streamlit is required to run this app. Install with `pip install streamlit`.") from e
 import json
 import time
 from resume_parser import parse_resume

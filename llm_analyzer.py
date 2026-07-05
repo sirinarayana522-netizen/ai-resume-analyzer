@@ -1,7 +1,21 @@
-import google.generativeai as genai
+import google.generativeai as genai  # type: ignore[import]
 import json
-import os
-import streamlit as st
+try:
+    import streamlit as st  # type: ignore[import]
+except Exception:
+    # Fallback for environments where Streamlit is not installed (e.g., static analysis
+    # or CI). This allows the module to be imported and tests to run. If GEMINI_API_KEY
+    # is provided via environment variables, expose it via st.secrets for compatibility.
+    import os
+
+    class _StreamlitFallback:
+        def __init__(self):
+            self.secrets = {}
+            gemini = os.environ.get("GEMINI_API_KEY")
+            if gemini:
+                self.secrets["GEMINI_API_KEY"] = gemini
+
+    st = _StreamlitFallback()
 
 def configure_llm():
     """Configures the Gemini API using Streamlit secrets."""
